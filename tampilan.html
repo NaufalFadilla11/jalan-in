@@ -1,0 +1,165 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><title>JALAN.IN Prioritas Perbaikan Jalan</title>
+<meta name="claude:search" content="Sistem pendukung keputusan prioritas perbaikan jalan lingkungan Kelurahan Semarang, Banjarnegara, dengan metode Simple Additive Weighting (SAW). Dasbor gelap untuk mengelola ruas dan bobot, melihat peringkat, mensimulasikan anggaran, dan mengekspor laporan.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#0f1724;--card:#182234;--ink:#e8eef7;--mut:#8d9bb0;--line:#2b3950;--blue:#2f6fed}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 system-ui,sans-serif}
+body{padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.wrap{display:flex;gap:14px;padding:12px;min-height:100vh}.col{flex:1;min-width:0}
+.side{width:210px;flex:none;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+.logo{padding:8px 6px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}.logo b{font-size:19px;display:block}nav{flex:1}
+nav button{display:block;width:100%;text-align:left;border-color:transparent;background:none;margin-bottom:4px;padding:9px 10px}
+nav button.on{background:var(--blue);box-shadow:0 0 14px #2f6fed88}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:11px 16px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:14px}header b{flex:1;text-align:center;min-width:200px}
+h1{font-size:19px;margin:0}
+button,input,select,textarea{font:inherit;color:inherit;background:#131c2c;border:1px solid var(--line);border-radius:6px;padding:7px 11px}
+button{cursor:pointer}.p{background:var(--blue);border-color:#5a92ff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.sp{flex:1}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:14px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;overflow-x:auto}.cards .c{margin:0}.c strong{display:block;font-size:23px;margin:8px 0}
+small{color:var(--mut)}table{width:100%;border-collapse:collapse}th,td{padding:9px 7px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mut)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:12px}@media(max-width:1100px){.split{display:block}}
+.w{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}.w span{background:#131c2c;border-left:3px solid var(--blue);border-radius:5px;padding:5px 7px}
+.bar{display:flex;height:9px;gap:2px;border-radius:5px;overflow:hidden;background:var(--line);margin:8px 0}.bar i{display:block}
+.b{padding:2px 8px;border-radius:10px;font-size:11px;border:1px solid}.b0{color:#ff8a80;background:#c0362c33}.b1{color:#ffac5c;background:#b25e0033}.b2{color:#f5d055;background:#a8850033}.b3{color:#5fd68b;background:#1d8a4a33}
+.sk{color:#46b6f5;font-weight:700}ol.al{padding-left:18px}ol.al li{margin-bottom:12px}
+.f input,.f select{width:100%}.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;max-width:560px;width:92%}textarea{width:100%}
+#login{display:none;max-width:340px;margin:12vh auto;padding:20px}#login input{width:100%;margin-bottom:10px}#login button{width:100%}
+body.out .wrap{display:none}body.out #login{display:block}
+@media(max-width:700px){.wrap{display:block}.side{width:auto;margin-bottom:12px}nav{display:flex;overflow-x:auto}nav button{white-space:nowrap}}
+.wrap{background:radial-gradient(1200px 600px at 60% 0,#17243a,#0d1420);gap:14px}.side{width:215px}
+.logo{display:flex;gap:9px;align-items:center}.logo svg{color:#46a5ff;flex:none;filter:drop-shadow(0 0 6px #2f8fff)}.logo b{font-size:18px}
+svg{vertical-align:-3px}nav button{display:flex;gap:10px;align-items:center;padding:11px 10px}nav button em{margin-left:auto;font-style:normal;font-size:10px;background:#ffffff1a;border-radius:9px;padding:1px 7px}
+.user{display:block;text-align:left;padding:11px}.user i{color:#30d573;font-style:normal}
+header b{font-size:13px}header button,header .d{background:#131c2c;border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+h1{font-size:18px}.c{background:linear-gradient(160deg,#1b263a,#162033)}.cards .c{position:relative}.spark{position:absolute;right:14px;top:14px}
+.w span{border:1px solid var(--line);border-left:3px solid var(--k,#2f6fed)}.pill{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:4px 9px;margin-top:9px;font-size:11px;color:var(--mut)}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mut)}.leg i{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:4px}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:10px 0}.tabs button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--mut)}.tabs button.on{color:var(--ink);border-color:#3b9bff}
+.chips button{border-radius:14px;padding:5px 11px;font-size:12px}.panel table{border:1px solid var(--line);font-size:12px}.panel th{background:#202c42}.panel .c{border:0;padding:0;background:none}
+.med{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:12px;font-weight:700;color:#1b1b1b}
+.flow div{display:flex;gap:10px;align-items:center;margin:0 0 14px;position:relative}.flow u{text-decoration:none;display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:7px;background:#131c2c;flex:none}
+.flow div:not(:last-child)::after{content:"";position:absolute;left:15px;top:100%;height:14px;width:2px;background:#2f8fff}
+.split{grid-template-columns:minmax(0,1fr) 235px}
+
+@keyframes naik{from{opacity:0;transform:translateY(14px)}}@keyframes isi{from{clip-path:inset(0 100% 0 0)}}@keyframes aurora{to{background-position:100% 100%}}@keyframes gambar{from{stroke-dashoffset:70}}@keyframes denyut{50%{box-shadow:0 0 22px #2f8fffcc}}
+body{background:linear-gradient(120deg,#0b1220,#16254a,#0b1a2e,#1b1a44);background-size:300% 300%;animation:aurora 18s ease-in-out infinite alternate;min-height:100vh}.wrap{background:none}
+.side,header,.c{background:#17223acc;backdrop-filter:blur(10px);border-color:#5a8cff33}.panel .c{backdrop-filter:none}
+.c{transition:border-color .25s,box-shadow .25s,transform .25s}.cards .c:hover{transform:translateY(-4px);border-color:#4ea1ff;box-shadow:0 10px 28px #2f6fed44}
+header b{background:linear-gradient(90deg,#fff,#6cc4ff,#b69cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+button{transition:background-color .2s,transform .15s,box-shadow .2s}button:hover{box-shadow:0 0 12px #2f8fff66}button:active{transform:scale(.96)}
+nav button.on{background:linear-gradient(90deg,#2f6fed,#6a4cf0);animation:denyut 2.6s infinite}
+tr{transition:background-color .2s}tr:hover td{background:#2f6fed22}
+.anim .c,.anim h1{animation:naik .5s ease both}.anim .cards .c:nth-child(2){animation-delay:.1s}.anim .cards .c:nth-child(3){animation-delay:.2s}.anim .split{animation:naik .6s .25s ease both}
+.anim tr{animation:naik .4s ease both}.anim tr:nth-child(3){animation-delay:.07s}.anim tr:nth-child(4){animation-delay:.14s}.anim tr:nth-child(5){animation-delay:.21s}.anim tr:nth-child(6){animation-delay:.28s}.anim tr:nth-child(n+7){animation-delay:.35s}
+.anim .bar{animation:isi 1.1s .2s ease both}.anim .spark path{stroke-dasharray:70;animation:gambar 1.4s ease both}
+#login{animation:naik .7s ease both;box-shadow:0 20px 60px #2f6fed44}dialog[open]{animation:naik .25s ease}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+
+:root{color-scheme:light;--bg:#F8FAFC;--card:#FFFFFF;--ink:#18181B;--mut:#64748B;--line:#E2E8F0;--blue:#F59E0B}
+body{background:#F8FAFC;color:#18181B;animation:none}.wrap{background:none}
+.c,dialog{background:#fff;border-color:#E2E8F0;box-shadow:0 1px 3px #18181b0d;backdrop-filter:none}
+.side,header{--ink:#FAFAFA;--mut:#A1A1AA;--line:#3F3F46;background:#18181B;color:#FAFAFA;border-color:#18181B;backdrop-filter:none}
+header b{background:none;-webkit-text-fill-color:#FAFAFA;color:#FAFAFA}
+button,input,select,textarea{background:#fff;border-color:#E2E8F0}.side button,header .d{background:#27272A;border-color:#3F3F46;color:#FAFAFA}
+.side nav button{background:none;border-color:transparent}
+.p,.side nav button.on{background:#F59E0B;border-color:#F59E0B;color:#18181B}.side nav button.on{animation:none;box-shadow:0 0 12px #f59e0b66}
+button:hover{box-shadow:0 0 0 3px #f59e0b44}.cards .c:hover{border-color:#F59E0B;box-shadow:0 10px 24px #f59e0b26}
+.logo svg{color:#F59E0B;filter:none}.in{color:#F59E0B}.panel th,th{background:#F8FAFC;color:#64748B}tr:hover td{background:#FFFBEB}
+.w span,.flow u{background:#F8FAFC}.flow div::after{background:#F59E0B!important}.tabs button.on{color:#18181B;border-color:#F59E0B}.panel .c{box-shadow:none}
+.sk{color:#18181B;background:#FEF3C7;border-radius:5px;padding:1px 6px}
+.b0{color:#DC2626;background:#FEF2F2}.b1{color:#D97706;background:#FFFBEB}.b2{color:#059669;background:#ECFDF5}
+</style></head><body>
+<div class="wrap"><aside class="side"><div class="logo"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18M8 5 5 22M16 5l3 17M12 9v3m0 4v3"/></svg><div><b>JALAN<span class="in">.IN</span></b><small>Kelurahan Semarang • Banjarnegara<br>Prioritas Cerdas, Jalan Tuntas.</small></div></div><nav id="nav"></nav><button class="acc user" id="who"></button></aside><div class="col"><header><span id="bc"></span><b>PRIORITAS PERBAIKAN JALAN KELURAHAN SEMARANG — METODE SAW</b><span class="d" id="tgl"></span></header><main id="m"></main></div></div><dialog id="d"></dialog>
+<form id="keluar" method="post" action="logout.php"><input type="hidden" name="csrf" value="__CSRF__"></form>
+<script>const DATA=__DATA__;</script>
+<script>
+const M=['Analisis SAW','Data Jalan & Kerusakan','Kriteria & Bobot','Hasil Rekomendasi','Simulasi & Laporan'];
+let S={roads:[['A1','Jl. Lingkungan Karang Turi – Ampelsari','RW 05',5,4,48],['A2','Gang Tirtosari Timur','RW 02',4,5,35],['A3','Jl. Lingkungan Semarang Kidul Tengah','RW 06',4,3,30],['A4','Gang Panjaitan Selatan','RW 01',3,4,22],['A5','Jl. Lingkungan Kauman – Masjid','RW 03',3,3,28],['A6','Gang Sokayasa Perbatasan','RW 04',2,2,18]],
+cr:[['Tingkat Kerusakan Fisik','Benefit'],['Volume Lalu Lintas','Benefit'],['Estimasi Biaya (juta)','Cost']],w:[40,35,25],pagu:100},pg=0,tab=2,q='',edit=-1,dl=null,R=[],me={};
+let lama=null,antre=Promise.resolve();const kirim=()=>JSON.stringify({roads:S.roads,cr:S.cr,w:S.w,pagu:S.pagu});Object.assign(S,DATA.state);lama=kirim();
+const save=()=>{const b=kirim();if(me.role!='Admin'||b===lama)return;lama=b;antre=antre.then(()=>fetch('api.php',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','X-CSRF':DATA.csrf},body:b})).then(r=>{if(!r.ok)throw 0}).catch(()=>{alert('Gagal menyimpan ke database. Periksa isian, lalu coba lagi.');location.reload()})};
+const $=s=>document.querySelector(s),e=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),f=n=>n.toFixed(4),rp=n=>'Rp '+n.toLocaleString('id-ID')+' juta',adm=()=>me.role=='Admin',val=i=>$('#'+i).value.trim();
+const stat=i=>`<span class="b b${lv(R[i].v)}">${i?'Alternatif ke-'+(i+1):'Rekomendasi Utama'}</span>`;
+function hitung(){const c=j=>S.roads.map(r=>r[j+3]);R=S.roads.map(r=>{const x=r.slice(3),n=x.map((v,j)=>S.cr[j][1]=='Cost'?Math.min(...c(j))/v:v/Math.max(...c(j)));return{k:r[0],nm:r[1],rw:r[2],x,n,v:n.reduce((t,v,j)=>t+v*S.w[j]/100,0)}}).sort((a,b)=>b.v-a.v)}
+function alok(){let t=0;return R.map(r=>{const ok=t+r.x[2]<=S.pagu;if(ok)t+=r.x[2];return{...r,ok}})}
+const btn=(t,a,p)=>`<button class="${p?'p':''}" data-a="${a}">${t}</button>`;
+const tbl=(h,r)=>`<div class="c"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(a=>`<tr>${a.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const inp=(l,i,v,t='number')=>`<label>${l}<input id="${i}" type="${t}" value="${e(v)}" ${adm()?'':'disabled'}></label>`;
+const card=(a,b,c='')=>`<div class="c"><b>${a}</b><strong>${b}</strong><small>${c}</small></div>`;
+const exp=()=>dl?btn('Ekspor PDF','pdf')+btn('Ekspor Excel','xls'):'';
+function ringkas(){const a=alok(),ok=a.filter(r=>r.ok),u=ok.reduce((t,r)=>t+r.x[2],0);return{a,ok,u,html:`<div class="cards">${card('Ruas Teranalisis',R.length+' Ruas','RW 01–06')}${card('Prioritas Utama',R[0]?R[0].k:'-',R[0]?e(R[0].nm)+' (V = '+f(R[0].v)+')':'')}${card('Simulasi Anggaran',rp(S.pagu),ok.length+' ruas didanai, terpakai '+rp(u)+', sisa '+rp(S.pagu-u))}</div>`}}
+const rank=(l,aksi)=>tbl(['Rank','Kode','Nama Ruas','Lokasi','C1','C2','Biaya','Skor V','Status',...(aksi?['']:[])],l.map(r=>{const i=R.findIndex(x=>x.k==r.k);return[i+1,e(r.k),e(r.nm),e(r.rw),r.x[0],r.x[1],rp(r.x[2]),`<span class="sk">${f(r.v)}</span>`,stat(i),...(aksi?[btn('Detail','det:'+i)]:[])]}));
+function view(){const t=ringkas(),H=['Ruas','C1','C2','C3'],nm=r=>e(r.k+' '+r.nm);
+if(pg==0)return`<div class="row"><span class="sp"></span>${btn('⚡ Jalankan Analisis SAW','run',1)}${exp()}${adm()?btn('+ Tambah Ruas Jalan','new'):''}</div><div class="c"><b>Kriteria & Bobot Aktif</b><div class="w">${S.cr.map((c,j)=>`<span>C${j+1} ${e(c[0])}<br><small>${S.w[j]}% · ${c[1]}</small></span>`).join('')}</div></div>${t.html}<div class="row">${['1. Matriks Keputusan (X)','2. Normalisasi (R)','3. Pemeringkatan (V)','4. Rekomendasi Anggaran'].map((x,i)=>btn(x,'tab:'+i,i==tab)).join('')}</div>${tab==0?tbl(H,R.map(r=>[nm(r),...r.x])):tab==1?tbl(H,R.map(r=>[nm(r),...r.n.map(f)])):tab==2?rank(R,1):tbl(['Ruas','Biaya','Anggaran'],t.a.map(r=>[nm(r),rp(r.x[2]),r.ok?'Didanai':'Ditunda']))}<div class="c"><b>Alur SAW</b><p>Matriks X → normalisasi (Benefit: x/maks, Cost: min/x) → V = Σ W × R → peringkat.</p></div>`;
+if(pg==1){const r=S.roads[edit]||['','','','','',''];return tbl(['Kode','Nama Ruas','Lokasi','Kerusakan','Lalu Lintas','Biaya',''],S.roads.map((r,i)=>[e(r[0]),e(r[1]),e(r[2]),r[3],r[4],rp(r[5]),adm()?btn('Edit','ed:'+i)+' '+btn('Hapus','rm:'+i):'']))+(adm()?`<div class="c"><b>${edit<0?'Tambah':'Edit'} Ruas</b><div class="f">${['Kode','Nama ruas','Lokasi RW','Kerusakan (1-5)','Lalu lintas (1-5)','Biaya (juta Rp)'].map((l,i)=>inp(l,'r'+i,r[i],i<3?'text':'number')).join('')}</div><p>${btn('Simpan Ruas','sr',1)} ${btn('Kosongkan','new')}</p></div>`:'')+`<div class="c"><small>Skor 1–5 (kerusakan; kendaraan/jam): 1 = &lt;10%; &lt;20. 2 = 10–25%; 20–50. 3 = 26–45%; 51–100. 4 = 46–70%; 101–180. 5 = &gt;70%; &gt;180.</small></div>`}
+if(pg==2)return`<div class="c">${S.cr.map((c,j)=>`<div class="f">${inp('Nama C'+(j+1),'n'+j,c[0],'text')}<label>Atribut<input value="${c[1]}" disabled></label>${inp('Bobot (%)','w'+j,S.w[j])}</div>`).join('')}<p>${adm()?btn('Simpan Bobot','sk',1)+' '+btn('Bobot sesuai laporan (40/35/25)','def'):''}</p><small>Total bobot harus 100%.</small></div>`;
+if(pg==3)return`<div class="row">${exp()}<input id="q" placeholder="Cari ruas, lalu Enter" value="${e(q)}"></div>${t.html}${rank(R.filter(r=>(r.k+r.nm+r.rw).toLowerCase().includes(q.toLowerCase())),1)}<div class="c"><b>Rekomendasi</b><p>${R.length>1?`Usulkan ${e(R[0].nm)} (${e(R[0].k)}) dan ${e(R[1].nm)} (${e(R[1].k)}) sebagai prioritas utama pada Musrenbang Kelurahan.`:'Tambahkan minimal dua ruas.'}</p></div>`;
+return`<div class="c f">${inp('Pagu simulasi (juta Rp)','pagu',S.pagu)}${adm()?btn('Terapkan Simulasi','sim',1):''}</div>${t.html}${tbl(['Ruas','Skor V','Biaya','Keputusan'],t.a.map(r=>[nm(r),f(r.v),rp(r.x[2]),r.ok?'Didanai':'Ditunda']))}<small>Didanai menurut urutan peringkat; ruas yang tidak muat dalam sisa pagu dilewati. Pagu adalah angka simulasi.</small>`}
+const ic=d=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="${d}"/></svg>`;
+const IC=['M5 5h4v4H5zM15 15h4v4h-4zM15 5h4v4h-4zM5 15h4v4H5zM9 9l6 6M15 9l-6 6','M7 3 4 21M17 3l3 18M12 4v3m0 4v3m0 4v3','M12 4v16M5 7h14M5 7l-3 7h6zM19 7l-3 7h6zM8 20h8','M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM9 14l-2 7 5-3 5 3-2-7','M6 3h9l4 4v14H6zM9 13h7M9 17h7'];
+function draw(){hitung();$('#nav').innerHTML=M.map((m,i)=>`<button data-a="go:${i}" class="${i==pg?'on':''}">${ic(IC[i])}<span>${m}</span>${i==pg?'<em>ACTIVE</em>':i==1||i==3?`<em>${R.length}</em>`:''}</button>`).join('');
+$('#who').innerHTML=`<b>${me.role} Kelurahan</b><br><small><i>●</i> Perencanaan Pembangunan</small>`;$('#bc').textContent='Dashboard / '+(pg?M[pg]:'Analisis Prioritas SAW');$('#tgl').textContent='🕒 '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+$('#m').innerHTML=(pg?`<div class="row"><h1>${M[pg]}</h1></div>`:'')+(pg?view()+(pg==3?alur():''):beranda());gerak()}
+function alur(){const U=[...R].sort((a,b)=>a.k.localeCompare(b.k,'id',{numeric:true})),C=S.cr.map((c,j)=>'C'+(j+1)),H=['Kode',...C],
+ek=S.cr.map((c,j)=>(c[1]=='Cost'?Math.min:Math.max)(...R.map(r=>r.x[j]))),jd=(n,t,k)=>`<h1>Langkah ${n}. ${t}</h1><p><small>${k}</small></p>`;
+if(!R.length)return'';
+return jd(1,'Menentukan kriteria dan bobot','Total bobot 100%. Benefit: makin besar makin prioritas. Cost: makin kecil makin baik.')+tbl(['Kode','Kriteria','Atribut','Bobot (W)'],S.cr.map((c,j)=>[C[j],e(c[0]),c[1],(S.w[j]/100).toFixed(2)]))
++jd(2,'Menyusun matriks keputusan (X)','Nilai asli setiap alternatif.')+tbl(['Kode','Nama Ruas',...C],U.map(r=>[e(r.k),e(r.nm),...r.x]))
++jd(3,'Normalisasi matriks (R)','Benefit: r = x / nilai maksimum. Cost: r = nilai minimum / x. '+ek.map((v,j)=>`${C[j]}: ${S.cr[j][1]=='Cost'?'min':'maks'} = ${v}`).join('; ')+'.')+tbl(H,U.map(r=>[e(r.k),...r.x.map((x,j)=>`${S.cr[j][1]=='Cost'?ek[j]+' / '+x:x+' / '+ek[j]} = <b>${f(r.n[j])}</b>`)]))
++jd(4,'Menghitung nilai preferensi (V)','V = jumlah dari bobot × nilai normalisasi.')+tbl(['Kode','Perhitungan','V'],U.map(r=>[e(r.k),r.n.map((n,j)=>`(${(S.w[j]/100).toFixed(2)} × ${f(n)})`).join(' + '),`<span class="sk">${f(r.v)}</span>`]))
++jd(5,'Perankingan','Diurutkan dari V terbesar.')+tbl(['Peringkat','Kode','Nama Ruas','V','Selisih dari atasnya'],R.map((r,i)=>[i+1,e(r.k),e(r.nm),f(r.v),i?f(R[i-1].v-r.v):'-']))
++`<div class="c"><b>Kesimpulan</b><p>${e(R[0].nm)} (${e(R[0].k)}) menjadi prioritas pertama dengan V = ${f(R[0].v)}. Nilai kriterianya: ${R[0].x.map((x,j)=>e(S.cr[j][0])+' '+x).join(', ')}.</p></div>`}
+let kunci='';function gerak(){const k=me.role+pg+'-'+tab,m=$('#m');m.classList.toggle('anim',k!=kunci);if(k==kunci)return;kunci=k;
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+m.querySelectorAll('.cards strong').forEach(el=>{const t=el.textContent,a=t.match(/\d+/);if(!a||!/^(Rp |\d)/.test(t)||/\d[.,]\d/.test(t))return;const n=+a[0];let mulai;
+const jalan=w=>{mulai??=w;const p=Math.min(1,(w-mulai)/900);el.textContent=t.replace(a[0],Math.round(n*p));if(p<1)requestAnimationFrame(jalan)};requestAnimationFrame(jalan)})}
+
+let flt=0,hal=0;const LV=['Tinggi','Sedang','Rendah'],lv=v=>v>=.75?0:v>=.6?1:2,K=['','Sangat Ringan','Rusak Ringan','Rusak Sedang','Rusak Berat','Sangat Berat'],W=['#F59E0B','#18181B','#64748B','#D97706','#059669'];
+const spark=c=>`<svg class="spark" width="46" height="20" viewBox="0 0 46 20" fill="none" stroke="${c}" stroke-width="2"><path d="M1 17c8 0 9-10 16-10s8 7 15 4 8-8 13-9"/></svg>`;
+function beranda(){const {a,ok,u}=ringkas(),n=[R.filter(r=>r.x[0]>=4).length,R.filter(r=>r.x[0]==3).length,R.filter(r=>r.x[0]<3).length],C=['#DC2626','#D97706','#059669'];
+const L=(tab==3?a:R).map(r=>({...r,i:R.findIndex(x=>x.k==r.k)})).filter(r=>(flt==0||(flt==1?lv(r.v)==0:flt==2?lv(r.v)==1:r.x[0]>=4))&&(r.k+r.nm+r.rw).toLowerCase().includes(q.toLowerCase())),N=Math.max(1,Math.ceil(L.length/6));hal=Math.min(hal,N-1);const P=L.slice(hal*6,hal*6+6),nm=r=>[e(r.k),e(r.nm)];
+const med=i=>i<3?`<span class="med" style="background:${['#f5c542','#c3ccd8','#d9925b'][i]}">${i+1}</span>`:'#'+(i+1);
+const body=!P.length?'<p>Tidak ada ruas yang cocok.</p>':tab<2?tbl(['Kode','Nama Ruas',...S.cr.map((c,j)=>'C'+(j+1))],P.map(r=>[...nm(r),...(tab?r.n.map(f):r.x)])):tab==2?tbl(['Rank','Kode','Nama Ruas','Lokasi','Kondisi','Skor SAW (V)','Rekomendasi','Estimasi Biaya','Status'],P.map(r=>[med(r.i),...nm(r),e(r.rw),K[Math.round(r.x[0])],`<span class="sk">${f(r.v)}</span>`,r.i?'Alternatif ke-'+(r.i+1):'Rekomendasi Utama',rp(r.x[2]),`<span class="b b${lv(r.v)}">Prioritas ${LV[lv(r.v)]}</span>`])):tbl(['Kode','Nama Ruas','Biaya','Anggaran'],P.map(r=>[...nm(r),rp(r.x[2]),r.ok?'Didanai':'Ditunda']));
+return`<div class="row"><div class="sp"><h1>Analisis Prioritas Perbaikan Jalan (Metode SAW)</h1><small>Penentuan prioritas perbaikan jalan lingkungan berbasis matriks keputusan Simple Additive Weighting</small></div></div>
+<div class="cards"><div class="c">${spark('#F59E0B')}<b>Kriteria & Bobot Aktif (W)</b><div class="w">${S.cr.map((c,j)=>`<span style="--k:${W[j]}">${e(c[0])}<br><small>${S.w[j]}% · ${c[1]}</small></span>`).join('')}</div><span class="pill">Σ W = 1,00 (100%) · Valid</span></div>
+<div class="c">${spark('#059669')}<b>Ruas Teranalisis</b><strong>${R.length} Ruas</strong><div class="bar">${n.map((v,i)=>`<i style="flex:${v};background:${C[i]}"></i>`).join('')}</div><div class="leg">${['Rusak Berat','Rusak Sedang','Rusak Ringan'].map((t,i)=>`<span><i style="background:${C[i]}"></i>${n[i]} ${t}</span>`).join('')}</div></div>
+<div class="c">${spark('#D97706')}<b>Alokasi Anggaran & Target</b><strong>${rp(S.pagu)}</strong><div class="bar"><i style="width:${S.pagu?u/S.pagu*100:0}%;background:#F59E0B"></i></div><small>${rp(u)} terpakai (${ok.length} ruas)</small><br><span class="pill">Sisa pagu ${rp(S.pagu-u)} · pagu simulasi</span></div></div>
+<div class="split"><div class="c panel"><b>Hasil Pemeringkatan Alternatif (Metode SAW)</b><div class="tabs">${['1. Matriks Keputusan (X)','2. Normalisasi Matriks (R)','3. Hasil Pemeringkatan (V)','4. Rekomendasi Anggaran'].map((t,i)=>`<button class="${i==tab?'on':''}" data-a="tab:${i}">${t}</button>`).join('')}</div><div class="row chips">${[`Semua Hasil (${R.length})`,'Prioritas Tinggi (V ≥ 0,75)','Prioritas Sedang (0,60–0,74)','Rusak Berat'].map((t,i)=>btn(t,'fl:'+i,i==flt)).join('')}<span class="sp"></span><input id="q" placeholder="🔍 Cari ruas atau kode, lalu Enter" value="${e(q)}"></div>${body}<div class="row"><small class="sp">Menampilkan ${P.length} dari ${L.length} data</small>${btn('‹','hl:-1')}${btn(hal+1,'hl:0',1)}${btn('›','hl:1')}<span class="sp"></span>${btn('Lihat Semua Hasil','go:3')}</div></div>
+<aside><div class="c"><b>Metodologi & Alur SAW</b><p></p><div class="flow">${[['Input Alternatif',R.length+' ruas jalan'],['Matriks Keputusan (X)','C1 - C3'],['Normalisasi Matriks (R)','Benefit dan Cost'],['Perkalian Bobot','V = Σ W × R'],['Ranking Prioritas','V tertinggi']].map((t,i)=>`<div><u>${ic(IC[[1,0,4,2,3][i]])}</u><span><b>${t[0]}</b><br><small>${t[1]}</small></span></div>`).join('')}</div><b>Ambang Batas Prioritas</b>${['≥ 0,75','0,60 – 0,74','< 0,60'].map((t,i)=>`<div class="row"><span class="b b${i} sp">${LV[i]}</span><small>${t}</small></div>`).join('')}</div></aside></div>`}
+const say=h=>{$('#d').innerHTML=h+'<form method="dialog"><button>Tutup</button></form>';$('#d').showModal()};
+
+
+function bagian(){const U=[...R].sort((a,b)=>a.k.localeCompare(b.k,'id',{numeric:true})),C=S.cr.map((c,j)=>'C'+(j+1)),x=v=>String(v).replace(/–/g,'-'),w=j=>(S.w[j]/100).toFixed(2),
+ek=S.cr.map((c,j)=>(c[1]=='Cost'?Math.min:Math.max)(...R.map(r=>r.x[j])));
+return[['Kriteria',['Kode','Kriteria','Atribut','Bobot','Nilai pembanding'],S.cr.map((c,j)=>[C[j],c[0],c[1],w(j),(c[1]=='Cost'?'min ':'maks ')+ek[j]])],
+['Matriks X',['Kode','Nama Ruas','Lokasi',...C],U.map(r=>[r.k,x(r.nm),r.rw,...r.x])],
+['Normalisasi R',['Kode',...C],U.map(r=>[r.k,...r.x.map((v,j)=>(S.cr[j][1]=='Cost'?ek[j]+' / '+v:v+' / '+ek[j])+' = '+f(r.n[j]))])],
+['Nilai V',['Kode','Perhitungan','V'],U.map(r=>[r.k,r.n.map((n,j)=>'('+w(j)+' × '+f(n)+')').join(' + '),f(r.v)])],
+['Peringkat',['Peringkat','Kode','Nama Ruas','V','Keterangan','Biaya (juta)','Anggaran'],alok().map((r,i)=>[i+1,r.k,x(r.nm),f(r.v),i?'Alternatif ke-'+(i+1):'Rekomendasi Utama',r.x[2],r.ok?'Didanai':'Ditunda'])]]}
+async function ekspor(t){try{const B=bagian();let data;
+if(t=='xls'){const wb=XLSX.utils.book_new();B.forEach(([n,h,b])=>{const ws=XLSX.utils.aoa_to_sheet([h,...b]);ws['!cols']=h.map((c,j)=>({wch:Math.min(60,Math.max(String(c).length,...b.map(r=>String(r[j]).length))+2)}));XLSX.utils.book_append_sheet(wb,ws,n)});data=new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})])}
+else{const p=new jspdf.jsPDF({orientation:'landscape'});p.setFontSize(14);p.text('JALAN.IN - Prioritas Cerdas, Jalan Tuntas. (Kel. Semarang, SAW)',14,14);p.setFontSize(9);p.text('Tanggal cetak: '+new Date().toLocaleDateString('id-ID')+'   |   Pagu simulasi: '+rp(S.pagu),14,20);
+let y=28;B.forEach(([n,h,b],i)=>{if(y>170){p.addPage();y=15}p.setFontSize(11);p.text((i+1)+'. '+n,14,y);p.autoTable({head:[h],body:b,startY:y+3,styles:{fontSize:8},headStyles:{fillColor:[24,24,27],textColor:[245,158,11]}});y=p.lastAutoTable.finalY+10});
+if(R.length){if(y>185){p.addPage();y=15}p.text('Kesimpulan: '+R[0].nm.replace(/–/g,'-')+' ('+R[0].k+') menjadi prioritas pertama dengan V = '+f(R[0].v)+'.',14,y)}data=p.output('blob')}
+await dl.save({filename:'laporan-saw.'+(t=='xls'?'xlsx':'pdf'),data})}catch(x){say('<p>Berkas tidak tersimpan. Coba lagi.</p>')}}
+document.addEventListener('click',ev=>{if(ev.target.closest('.acc'))return say(`<p>Peran: ${me.role}</p><p>${btn('Keluar','out',1)}</p>`);if(ev.target.id=='bell')return say('<p>Tidak ada notifikasi.</p>');const el=ev.target.closest('[data-a]');if(!el)return;const[a,v]=el.dataset.a.split(':');if(a=='go'){location.href=['index.php','jalan.php','kriteria.php','hasil.php','laporan.php'][v];return}
+if(a=='pdf'||a=='xls')return ekspor(a);
+if(a=='out'){$('#keluar').submit();return}
+if(!adm()&&['new','ed','rm','sr','sk','def','sim'].includes(a))return;
+if(a=='fl'){flt=+v;hal=0}else if(a=='hl')hal=Math.max(0,hal+ +v);else if(a=='go'){pg=+v;edit=-1}else if(a=='tab')tab=+v;else if(a=='run'){tab=2;flt=0;q=''}else if(a=='new'){pg=1;edit=-1}else if(a=='ed')edit=+v;
+else if(a=='rm'){if(el.textContent!='Yakin?'){el.textContent='Yakin?';return}S.roads.splice(v,1);edit=-1}
+else if(a=='sr'){const r=[0,1,2,3,4,5].map(i=>i<3?val('r'+i):+val('r'+i));if(!r[0]||!r[1]||![r[3],r[4]].every(x=>x>=1&&x<=5)||!(r[5]>0)||S.roads.some((x,i)=>x[0]==r[0]&&i!=edit))return say('<p>Periksa isian: kode unik, nama wajib, skor 1–5, biaya lebih dari 0.</p>');edit<0?S.roads.push(r):S.roads[edit]=r;edit=-1}
+else if(a=='sk'){const w=[0,1,2].map(j=>+val('w'+j));if(w.some(x=>x<0)||Math.abs(w[0]+w[1]+w[2]-100)>.01)return say('<p>Total bobot harus 100% dan tidak boleh negatif.</p>');S.w=w;S.cr=S.cr.map((c,j)=>[val('n'+j),c[1]])}
+else if(a=='def')S.w=[40,35,25];
+else if(a=='sim'){const p=+val('pagu');if(!(p>=0))return say('<p>Pagu tidak boleh negatif.</p>');S.pagu=p}
+else if(a=='det'){const r=R[v];return say(`<p><b>${+v+1}. ${e(r.nm)}</b> (${e(r.k)}, ${e(r.rw)})</p>`+tbl(['Kriteria','Nilai','Normalisasi','× Bobot'],r.x.map((x,j)=>{const ek=(S.cr[j][1]=='Cost'?Math.min:Math.max)(...R.map(o=>o.x[j]));return[`C${j+1} ${e(S.cr[j][0])}<br><small>${S.cr[j][1]}</small>`,x,`${S.cr[j][1]=='Cost'?ek+' / '+x:x+' / '+ek}<br>= ${f(r.n[j])}`,`× ${(S.w[j]/100).toFixed(2)}<br>= ${f(r.n[j]*S.w[j]/100)}`]}))+`<p>V = ${r.n.map((n,j)=>f(n*S.w[j]/100)).join(' + ')} = <b>${f(r.v)}</b></p>`)}
+save();draw()});
+document.addEventListener('change',ev=>{if(ev.target.id=='q'){q=ev.target.value;draw()}});
+me={role:DATA.role};pg=DATA.page;draw();
+dl={save:async({filename,data})=>{const l=document.createElement('a');l.href=URL.createObjectURL(data);l.download=filename;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1000)}};if(me.role)draw();
+</script></body></html>

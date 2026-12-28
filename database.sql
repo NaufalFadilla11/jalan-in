@@ -1,0 +1,11 @@
+SET NAMES utf8mb4;
+CREATE TABLE kelurahan(id_kelurahan INT AUTO_INCREMENT PRIMARY KEY,nama_kelurahan VARCHAR(100),alamat TEXT,wilayah_rw VARCHAR(50),narasumber VARCHAR(100));
+CREATE TABLE ruas_jalan(id_jalan INT AUTO_INCREMENT PRIMARY KEY,id_kelurahan INT NOT NULL,kode_alternatif VARCHAR(10) NOT NULL UNIQUE,nama_ruas VARCHAR(150) NOT NULL,lokasi_rw VARCHAR(20),konstruksi VARCHAR(50),FOREIGN KEY(id_kelurahan) REFERENCES kelurahan(id_kelurahan));
+CREATE TABLE kriteria(id_kriteria INT PRIMARY KEY,kode_kriteria VARCHAR(5),nama_kriteria VARCHAR(100),atribut ENUM('benefit','cost'),bobot DECIMAL(5,4));
+CREATE TABLE penilaian(id_penilaian INT AUTO_INCREMENT PRIMARY KEY,id_jalan INT,id_kriteria INT,nilai_rating DECIMAL(10,2),nilai_normalisasi DECIMAL(10,6),nilai_terbobot DECIMAL(10,6),status_data VARCHAR(20) DEFAULT 'valid',UNIQUE(id_jalan,id_kriteria),FOREIGN KEY(id_jalan) REFERENCES ruas_jalan(id_jalan) ON DELETE CASCADE,FOREIGN KEY(id_kriteria) REFERENCES kriteria(id_kriteria));
+CREATE TABLE hasil_perhitungan(id_hasil INT AUTO_INCREMENT PRIMARY KEY,id_jalan INT UNIQUE,nilai_preferensi DECIMAL(10,6),peringkat INT,tanggal_hitung DATE,FOREIGN KEY(id_jalan) REFERENCES ruas_jalan(id_jalan) ON DELETE CASCADE);
+CREATE TABLE pengguna(id_pengguna INT AUTO_INCREMENT PRIMARY KEY,username VARCHAR(50) UNIQUE,password_hash VARCHAR(255),peran ENUM('admin','peninjau'));
+INSERT INTO kelurahan VALUES(1,'Kelurahan Semarang','Jl. Tirtosari No. 02, Banjarnegara','RW 01-06','Perangkat Kelurahan');
+INSERT INTO kriteria VALUES(1,'C1','Tingkat Kerusakan Fisik','benefit',0.40),(2,'C2','Volume Lalu Lintas Harian','benefit',0.35),(3,'C3','Estimasi Biaya (juta Rp)','cost',0.25);
+INSERT INTO ruas_jalan(id_jalan,id_kelurahan,kode_alternatif,nama_ruas,lokasi_rw) VALUES(1,1,'A1','Jl. Lingkungan Karang Turi - Ampelsari','RW 05'),(2,1,'A2','Gang Tirtosari Timur','RW 02'),(3,1,'A3','Jl. Lingkungan Semarang Kidul Tengah','RW 06'),(4,1,'A4','Gang Panjaitan Selatan','RW 01'),(5,1,'A5','Jl. Lingkungan Kauman - Masjid','RW 03'),(6,1,'A6','Gang Sokayasa Perbatasan','RW 04');
+INSERT INTO penilaian(id_jalan,id_kriteria,nilai_rating) VALUES(1,1,5),(1,2,4),(1,3,48),(2,1,4),(2,2,5),(2,3,35),(3,1,4),(3,2,3),(3,3,30),(4,1,3),(4,2,4),(4,3,22),(5,1,3),(5,2,3),(5,3,28),(6,1,2),(6,2,2),(6,3,18);
